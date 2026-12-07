@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FoN Portal preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped internal tool, calm and exact, almost no explanatory text
+   IDEA: the festival team's rehearsal sheet, where each acceptance test runs for real
+   PICTURE: the working screens themselves, right under a modest title
+   COLOUR and TYPE: white ground, black ink and buttons, grey pills, festival pink for counts and focus, green only for a passed check; Lexend
+   LAYOUT: top bar, one screen at a time, two columns that stack under 860px, bottom navigation as in the prototype */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--panel:light-dark(#f4f5f4,#1c1c20);--line:light-dark(#dedfdd,#303036);--ink:light-dark(#111111,#f1f1f1);--mute:light-dark(#5b5d60,#a4a6ab);--btn:light-dark(#111111,#f1f1f1);--btnInk:light-dark(#ffffff,#111111);--pink:light-dark(#d4006f,#ff5aa8);--ok:light-dark(#17703a,#5fd48a);--warn:light-dark(#8a5200,#f0b45a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--btn);background:var(--btn);color:var(--btnInk);font-weight:600;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.link{min-height:44px;padding:0 4px;border:0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-weight:500}
+.field{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;width:100%}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px max(4vw,16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-weight:700;font-size:18px}
+.brand small{font-weight:400;color:var(--mute);font-size:14px}
+.as{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.as select{width:auto;min-width:230px;color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 12px}
+.head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-end;justify-content:space-between;margin-bottom:6px}
+.head h1{font-size:clamp(32px,5vw,44px);font-weight:700;letter-spacing:-.02em}
+.ref{font-size:14px;color:var(--mute)}
+.hint{color:var(--mute);font-size:15px;margin:2px 0 18px;max-width:70ch}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.cols>div{display:grid;gap:16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{font-size:18px;font-weight:600;margin-bottom:10px}
+.card h2 small{font-weight:400;color:var(--mute);font-size:14px}
+.card h3{font-size:15px;font-weight:600;margin:14px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--mute);font-size:13px;padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:600;border-bottom:0}
+.sub{font-size:14px;color:var(--mute);margin:8px 0 0}
+.pend{color:var(--warn);font-weight:500}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;align-items:center}
+.btn.sm{min-height:44px;padding:0 12px;font-size:15px}
+.inl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.inl .field{width:auto}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rows li:last-child{border-bottom:0}
+.rows b{font-weight:500}.rows .acts{margin-top:4px}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;padding:7px 0;font-size:15px;border-bottom:1px solid var(--line)}
+.chk li:last-child{border-bottom:0}
+.chk span{font-size:13px;font-weight:600;color:var(--mute)}
+.chk .ok span{color:var(--ok)}.chk .bad span{color:var(--pink)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.seg button{min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnInk);border-color:var(--btn);font-weight:600}
+.tag{display:inline-block;padding:1px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:13px;white-space:nowrap}
+.log{list-style:none;margin:6px 0 0;padding:0;border-top:1px solid var(--line)}
+.log li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.log time{color:var(--mute);margin-right:8px;white-space:nowrap}
+.sample{color:var(--mute);font-size:13px;margin:12px 0 0}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.rows li{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top">
+  <div class="brand">FoN Portal <small>Season 2 · candidate preview</small></div>
+  <label class="as" for="who">Viewing as <select id="who" class="field"></select></label>
+</header>
+<main class="wrap">
+
+<style>
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 12px;align-items:end;margin-bottom:16px}
+.filters label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.filters select,.filters input{color:var(--ink)}
+.filters .chkb{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:15px}
+.chkb input{width:20px;height:20px;accent-color:var(--btn)}
+.board{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.list{border-right:1px solid var(--line);max-height:68vh;overflow:auto}
+.grp{display:flex;gap:8px;align-items:center;padding:10px 16px;background:var(--panel);font-weight:600;font-size:15px;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line)}
+.cnt{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:12px;border:1px solid var(--line);font-size:13px;background:var(--bg)}
+.grp.me .cnt{background:var(--pink);border-color:var(--pink);color:#fff}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;text-align:left;padding:14px 16px;border:0;border-bottom:1px solid var(--line);background:transparent;cursor:pointer}
+.item:hover,.item[aria-current=true]{background:var(--panel)}
+.item b{font-weight:600}
+.meta{font-size:14px;color:var(--mute)}
+.due{font-size:14px;color:var(--mute);text-align:right;white-space:nowrap}
+.due.late{color:var(--pink);font-weight:600}
+.pill{justify-self:end;display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:13px;font-weight:500;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mute)}
+.pill.review::before{background:var(--pink)}.pill.done::before{background:var(--ok)}.pill.changes::before{background:var(--warn)}.pill.progress::before{background:var(--ink)}
+.empty{padding:14px 16px;margin:0;color:var(--mute);font-size:14px;border-bottom:1px solid var(--line)}
+.detail{padding:20px;max-height:68vh;overflow:auto}
+.detail>.empty{border:0;padding:0}
+.detail h2{font-size:24px;font-weight:700;margin:10px 0 14px}
+.dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 12px;font-size:15px;margin:0 0 16px}
+.dl dt{color:var(--mute)}.dl dd{margin:0}
+.lab{display:block;font-size:14px;color:var(--mute);margin:4px 0}
+.perm{font-size:14px;color:var(--mute);background:var(--panel);border-radius:8px;padding:10px 12px;margin:0}
+.re{display:grid;gap:4px;font-size:14px;color:var(--mute);margin-top:14px}
+.re select{color:var(--ink)}
+.detail h3{font-size:16px;margin-top:20px}
+@media(max-width:860px){.board{grid-template-columns:minmax(0,1fr)}.list{border-right:0;border-bottom:1px solid var(--line);max-height:none}.detail{max-height:none}}
+</style>
+<section id="v-work">
+  <div class="head"><h1>My Work</h1><button class="btn" id="new" type="button">New work request</button></div>
+  <p class="hint"><span id="sub"></span> <span class="ref">Guide 02.01</span></p>
+  <div class="filters">
+    <label>Due date<select id="sort" class="field"><option value="asc">Earliest first</option><option value="desc">Latest first</option></select></label>
+    <label>Owner<select id="owner" class="field"></select></label>
+    <label>Search<input id="q" class="field" type="search" placeholder="Find an assignment" autocomplete="off"></label>
+    <label class="chkb"><input id="done" type="checkbox"> Show completed</label>
+  </div>
+  <div class="board">
+    <div class="list" id="list" aria-label="Assignments"></div>
+    <section class="detail" id="detail" aria-live="polite"></section>
+  </div>
+</section>
+
+<style>
+.pub{display:grid;gap:0;margin:0 0 12px;padding:0;list-style:none}
+.pub li{display:grid;grid-template-columns:4em minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pub time{font-weight:600;font-variant-numeric:tabular-nums}
+.pub small{display:block;color:var(--mute);font-size:13px}
+.chat{display:grid;gap:8px;margin:0 0 10px}
+.chat p{margin:0;padding:8px 12px;border-radius:12px;font-size:15px;max-width:92%}
+.chat .q{justify-self:end;background:var(--btn);color:var(--btnInk)}
+.chat .a{background:var(--panel)}
+.chat small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.chat .st{color:var(--warn)}
+.chatf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+</style>
+<section id="v-set-times" hidden>
+  <div class="head"><h1>Set times</h1><span class="ref">Guide 07.07 · One change, six teams</span></div>
+  <p class="hint">Run the test: move Nia Sol to 20:00, check the public page, then release it as Tomás.</p>
+  <div class="cols">
+    <div><div class="card" id="st-table"></div><div class="card" id="st-impact"></div><div class="card" id="st-notify"></div></div>
+    <div><div class="card" id="st-public"></div><div class="card" id="st-checks"></div></div>
+  </div>
+</section>
+
+<section id="v-tickets" hidden>
+  <div class="head"><h1>Ticket attribution</h1><span class="ref">Guide 05.05 and 07.06</span></div>
+  <p class="hint">Run the test: switch the model, send a payment notification twice, record a refund and replay it.</p>
+  <div class="cols">
+    <div><div class="card" id="tx-report"></div><div class="card" id="tx-ledger"></div></div>
+    <div><div class="card" id="tx-detail"></div><div class="card" id="tx-checks"></div></div>
+  </div>
+</section>
+
+<style>
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px;padding:0;list-style:none}
+.chips li{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
+.chips b{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.msg{background:var(--panel);border-radius:8px;padding:10px 12px;font-size:15px;margin:10px 0 0}
+.msg.err{color:var(--pink);font-weight:500}
+.blk{padding:12px 0;border-bottom:1px solid var(--line)}
+.blk:last-child{border-bottom:0}
+.blk p{margin:0 0 6px;font-size:15px}
+</style>
+<section id="v-hiring" hidden>
+  <div class="head"><h1>Crew hiring</h1><span class="ref">Guide 04.03 · Contract, login and first shift</span></div>
+  <p class="hint">Run the test from both sides: correct the contract, let an invite expire, upload a wrong file.</p>
+  <div class="cols">
+    <div><div class="card" id="hr-main"></div></div>
+    <div><div class="card" id="hr-checks"></div><div class="card" id="hr-log"></div></div>
+  </div>
+</section>
+
+<style>
+.about{margin:20px 0 0;font-size:14px;color:var(--mute)}
+.about summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ink);font-weight:500}
+.about p{max-width:75ch;margin:0 0 10px}
+.nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);z-index:4}
+.nav a{display:grid;place-items:center;min-height:60px;padding:6px 4px;text-decoration:none;color:var(--mute);font-size:14px;font-weight:500;text-align:center;border-top:3px solid transparent}
+.nav a[aria-current=page]{color:var(--ink);border-top-color:var(--pink);background:var(--panel)}
+.nav i{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-left:6px;border-radius:10px;background:var(--pink);color:#fff;font-size:12px}
+dialog{border:1px solid var(--line);border-radius:14px;padding:22px;width:min(560px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0 / .45)}
+dialog h2{font-size:24px;font-weight:700;margin-bottom:14px}
+dialog label{display:grid;gap:4px;font-size:14px;color:var(--mute);margin-bottom:10px}
+dialog .field{color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
+.err{color:var(--pink);font-size:14px;min-height:1.3em;margin:4px 0}
+.toast{position:fixed;left:50%;bottom:76px;transform:translate(-50%,20px);opacity:0;background:var(--btn);color:var(--btnInk);padding:12px 16px;border-radius:10px;font-size:15px;width:max-content;max-width:min(92vw,560px);transition:opacity .2s,transform .2s;pointer-events:none;z-index:5}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<details class="about">
+  <summary>About this preview</summary>
+  <p>Candidate preview by Kristi Çoma, built from the FoN Portal guide: 02.01, 07.07, 05.05, 07.06 and 04.03. The rules on every screen run for real in this page. Emails, payment notifications, signing callbacks and account activation are simulated, and data is saved in this browser only. As section 01.01 says, that is not proof of a live connection: in the build each simulation becomes a durable write, an access check and a provider receipt. All names and figures are fictional.</p>
+  <button class="btn ghost" data-a="reset" type="button">Reset the preview</button>
+</details>
+</main>
+
+<nav class="nav" aria-label="Screens">
+  <a href="#work"><span>My Work<i id="n-work" hidden></i></span></a>
+  <a href="#set-times">Set times</a>
+  <a href="#tickets">Tickets</a>
+  <a href="#hiring">Hiring</a>
+</nav>
+
+<dialog id="dlg" aria-labelledby="dlg-h">
+  <form id="newf" novalidate>
+    <h2 id="dlg-h">New work request</h2>
+    <label>Title<input id="f-title" class="field" maxlength="120" autocomplete="off"></label>
+    <div class="two">
+      <label>Episode<select id="f-ep" class="field"></select></label>
+      <label>Department<select id="f-dept" class="field"></select></label>
+      <label>Owner<select id="f-owner" class="field"></select></label>
+      <label>Approver<select id="f-appr" class="field"></select></label>
+      <label>Due date<input id="f-due" type="date" class="field"></label>
+    </div>
+    <label>Notes<textarea id="f-notes" class="field" rows="3"></textarea></label>
+    <p id="f-err" class="err" role="alert"></p>
+    <div class="acts"><button class="btn" type="submit">Create request</button><button type="button" class="btn ghost" id="f-cancel">Cancel</button></div>
+  </form>
+</dialog>
+<p id="toast" class="toast" role="status" aria-live="polite"></p>
+
+<script>
+{
+const KEY='fon-preview-v2',A='Lis Be Freaks',B='Club Takeover';
+const PEOPLE=[
+  {id:'rui',name:'Rui Matos',role:'Head of operations',dept:'Operations',admin:true},
+  {id:'tom',name:'Tomás Silva',role:'Website editor',dept:'Digital'},
+  {id:'ana',name:'Ana Ribeiro',role:'Marketing lead',dept:'Creative'},
+  {id:'ines',name:'Inês Duarte',role:'Crew manager',dept:'People'},
+  {id:'mia',name:'Mia Costa',role:'Commercial lead',dept:'Commercial'}
+];
+const DEPTS=['Creative','Digital','Commercial','People','Operations'],EPS=[A,B];
+const LABEL={todo:'To do',progress:'In progress',review:'In review',changes:'Changes requested',done:'Done'};
+const SCREEN={'set-times':'Set times',hiring:'Hiring'};
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const day=off=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+off);return ymd(d)};
+const parse=s=>{const p=String(s).split('-').map(Number);return new Date(p[0],p[1]-1,p[2],12)};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const person=id=>PEOPLE.find(p=>p.id===id)||{id:'',name:'Unknown',role:'',dept:''};
+const opt=(v,l,sel)=>'<option value="'+esc(v)+'"'+(v===sel?' selected':'')+'>'+esc(l)+'</option>';
+const btn=(a,l,c)=>'<button type="button" class="btn '+(c||'')+'" data-act="'+a+'">'+esc(l)+'</button>';
+const B2=(a,l,id,c)=>'<button type="button" class="'+(c||'btn sm')+'" data-a="'+a+'" data-id="'+esc(id==null?'':id)+'">'+esc(l)+'</button>';
+const mins=s=>{const p=s.split(':');return +p[0]*60+ +p[1]};
+const hhmm=m=>{m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+const eur=c=>new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}).format(c/100);
+const clock=t=>new Date(t).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const chk=(st,txt)=>'<li class="'+(st>0?'ok':st<0?'bad':'')+'"><span>'+(st>0?'Pass':st<0?'Fail':'Not yet')+'</span>'+esc(txt)+'</li>';
+
+function seedTasks(){
+  const now=Date.now(),h=36e5;
+  const t=(id,title,ep,dept,owner,approver,due,status,notes,log)=>({id,title,ep,dept,owner,approver,by:log[0][1],due:day(due),status,notes,log:log.map(l=>({t:now-l[0]*h,who:l[1],what:l[2]}))});
+  return [
+    t('t1','Approve the artist announcement',B,'Creative','ana','rui',0,'review','Final copy and visuals for the headline artist post.',[[30,'rui','Created request'],[20,'ana','Started'],[2,'ana','Submitted for review']]),
+    t('t2','Website: improve ticket handover',A,'Digital','tom','rui',1,'progress','Buyers should land on the right ticket tier from each event page.',[[50,'rui','Created request'],[8,'tom','Started']]),
+    t('t3','Score the opportunity against episode criteria',B,'Commercial','mia','rui',4,'todo','Use the episode scorecard.',[[26,'rui','Created request']]),
+    t('t4','Record the go / no-go decision',B,'Commercial','mia','rui',11,'todo','',[[26,'rui','Created request']]),
+    t('t5','Shortlist venue and local partners',A,'Commercial','mia','rui',18,'todo','Three venues, two local partners each.',[[26,'rui','Created request']]),
+    t('t6','Brief the poster artist',A,'Creative','ana','mia',3,'todo','Include the sponsor placement rules.',[[12,'mia','Created request']]),
+    t('t8','Upload sponsor logos to the CMS',A,'Digital','tom','ana',2,'changes','',[[40,'ana','Created request'],[30,'tom','Started'],[20,'tom','Submitted for review'],[5,'ana','Requested changes: use the white logo versions on dark sections']]),
+    t('t9','Confirm crew catering numbers',A,'People','ines','rui',5,'review','',[[60,'rui','Created request'],[30,'ines','Started'],[1,'ines','Submitted for review']]),
+    t('t10','Lock the episode budget',A,'Commercial','mia','rui',-3,'done','',[[90,'rui','Created request'],[80,'mia','Started'],[75,'mia','Submitted for review'],[72,'rui','Approved']])
+  ];
+}
+function fresh(who){
+  return {who:who||'rui',tasks:seedTasks(),sel:null,seq:11,
+    sets:[{id:'a1',ev:A,artist:'Nia Sol',stage:'Main stage',pub:'19:00',draft:''},{id:'a2',ev:A,artist:'Kaito Brava',stage:'Main stage',pub:'21:00',draft:''},{id:'a3',ev:A,artist:'Luma Verde',stage:'Garden stage',pub:'17:30',draft:''},{id:'b1',ev:B,artist:'Nia Sol',stage:'Club room',pub:'23:30',draft:''},{id:'b2',ev:B,artist:'Otto Maré',stage:'Club room',pub:'22:00',draft:''}],
+    rel:{[A]:3,[B]:2},camp:{quotes:'19:00',state:'scheduled'},crew:{time:'17:30',ref:'19:00',state:'ok'},held:false,
+    note:{adapter:true,sent:false,rec:[{who:'Ana Ribeiro, campaign owner',got:0,tries:0,dup:0},{who:'Inês Duarte, crew owner',got:0,tries:0,dup:0},{who:'Agent for Nia Sol',got:0,tries:0,dup:0}]},
+    tix:{model:'first',sel:'FON-1001',seq:1004,orders:[{id:'FON-1001',amt:100,ref:0,dup:0,refDup:0,touch:['meta','partner']},{id:'FON-1002',amt:120,ref:0,dup:0,refDup:0,touch:['meta']},{id:'FON-1003',amt:60,ref:0,dup:0,refDup:0,touch:[]}]},
+    hire:{side:'org',rev:0,signed:0,files:0,cbDup:0,inv:[],account:false,photo:'',photoErr:'',wrong:false,expTried:false,shift:false,acc:{[A]:'none',[B]:'none'},msg:'',log:[]}};
+}
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S||!Array.isArray(S.tasks)||!S.tix||!S.hire||!S.sets){
+  S=fresh();
+  try{const o=JSON.parse(localStorage.getItem('fon-mywork-v1')||'null');if(o&&Array.isArray(o.tasks)){S.tasks=o.tasks;S.seq=o.seq||o.tasks.length+1}}catch(e){}
+}
+if(!PEOPLE.some(p=>p.id===S.who))S.who='rui';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const F={sort:'asc',owner:'all',q:'',done:false},ui={edit:'',pub:A,chat:[]};
+const me=()=>person(S.who);
+const setOf=id=>S.sets.find(s=>s.id===id);
+let tt=0;
+function toast(m){const el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),3800)}
+const deny=n=>toast('Only '+n+' can do this. Change "Viewing as" to try it.');
+
+/* generated work, matched by source key */
+function gen(base,owner,title,dept,notes,ev,go){
+  const t=S.tasks.find(x=>x.base===base&&x.status!=='done');
+  if(t){t.title=title;t.notes=notes;t.log.push({t:Date.now(),who:S.who,what:'Updated: '+title});return}
+  S.tasks.push({id:'t'+(S.seq++),base,go,title,ep:ev,dept,owner,approver:'rui',by:S.who,due:day(0),status:'todo',notes,log:[{t:Date.now(),who:S.who,what:'Created automatically from '+SCREEN[go]}]});
+}
+function fin(base,what){const t=S.tasks.find(x=>x.base===base&&x.status!=='done');if(t){t.status='done';t.log.push({t:Date.now(),who:S.who,what})}}
+
+/* ---------- My Work ---------- */
+const sees=t=>me().admin||t.dept===me().dept||t.owner===S.who||t.approver===S.who||t.by===S.who;
+const waits=t=>(t.status==='review'&&t.approver===S.who)||(t.status==='changes'&&t.owner===S.who)||(!!t.base&&t.owner===S.who&&t.status!=='done');
+const cur=()=>S.tasks.find(x=>x.id===S.sel);
+function dueTxt(s){const diff=Math.round((parse(s)-parse(day(0)))/864e5);if(diff===0)return'Today';if(diff===1)return'Tomorrow';if(diff===-1)return'Yesterday';return parse(s).toLocaleDateString(undefined,{day:'numeric',month:'short'})}
+function row(t){
+  const late=t.status!=='done'&&t.due<day(0);
+  return '<button type="button" class="item" data-id="'+esc(t.id)+'" aria-current="'+(t.id===S.sel)+'"><b>'+esc(t.title)+'</b><span class="pill '+esc(t.status)+'">'+esc(LABEL[t.status])+'</span><span class="meta">'+esc(t.ep)+' · '+esc(t.dept)+' · '+esc(person(t.owner).name)+'</span><span class="due'+(late?' late':'')+'">'+esc(dueTxt(t.due))+'</span></button>';
+}
+function render(){
+  const q=F.q.trim().toLowerCase();
+  const vis=S.tasks.filter(sees).filter(t=>F.owner==='all'||t.owner===F.owner).filter(t=>!q||(t.title+' '+t.ep+' '+t.dept+' '+person(t.owner).name).toLowerCase().includes(q));
+  vis.sort((a,b)=>F.sort==='asc'?a.due.localeCompare(b.due):b.due.localeCompare(a.due));
+  const groups=[['Waiting on me',vis.filter(waits),'me'],['In progress',vis.filter(t=>!waits(t)&&['progress','review','changes'].includes(t.status)),''],['Ready to start',vis.filter(t=>t.status==='todo'&&!waits(t)),'']];
+  if(F.done)groups.push(['Completed',vis.filter(t=>t.status==='done'),'']);
+  $('list').innerHTML=groups.map(g=>'<div class="grp '+g[2]+'">'+esc(g[0])+' <span class="cnt">'+g[1].length+'</span></div>'+(g[1].length?g[1].map(row).join(''):'<p class="empty">'+(g[2]?'Nothing needs you right now.':'No assignments here.')+'</p>')).join('');
+  if(S.sel&&!S.tasks.some(t=>t.id===S.sel&&sees(t)))S.sel=null;
+  const n=S.tasks.filter(t=>sees(t)&&waits(t)).length;
+  $('sub').textContent=me().name+', '+me().role+'. '+(n?n+(n===1?' assignment is':' assignments are')+' waiting on you.':'Nothing is waiting on you.');
+  $('n-work').hidden=!n;$('n-work').textContent=n;
+  detail();
+}
+function whyNot(t){
+  if(t.base)return'Only '+person(t.owner).name+' can act on this. It was created automatically by a change in '+SCREEN[t.go]+'.';
+  if(t.status==='review')return'Waiting for '+person(t.approver).name+' to approve. Only the approver can approve it or send it back.';
+  const how=me().admin?'you see every department.':t.dept===me().dept?'it belongs to your department.':'you are involved in it.';
+  return'Only '+person(t.owner).name+' can update this assignment. You can view it because '+how;
+}
+function detail(){
+  const t=cur(),d=$('detail');
+  if(!t){d.innerHTML='<p class="empty">Select an assignment to see its details.</p>';return}
+  const isOwner=t.owner===S.who,isAppr=t.approver===S.who,admin=!!me().admin;
+  let acts='',block='';
+  if(t.base){block=t.status==='done'?'':isOwner?'<div class="acts"><a class="btn" href="#'+esc(t.go)+'">Open in '+esc(SCREEN[t.go])+'</a></div>':'<p class="perm">'+esc(whyNot(t))+'</p>'}
+  else{
+    if(isOwner&&t.status==='todo')acts+=btn('start','Start work');
+    if(isOwner&&(t.status==='progress'||t.status==='changes'))acts+=btn('submit','Submit for review');
+    if(isAppr&&t.status==='review')acts+=btn('approve','Approve')+btn('changes','Request changes','ghost');
+    block=acts?'<label class="lab" for="anote">Note'+(isAppr&&t.status==='review'?' (needed to request changes)':' (optional)')+'</label><textarea id="anote" class="field" rows="2"></textarea><div class="acts">'+acts+'</div>':(t.status!=='done'?'<p class="perm">'+esc(whyNot(t))+'</p>':'');
+  }
+  const re=admin&&!t.base&&t.status!=='done'?'<label class="re">Reassign owner<select id="reown" class="field">'+PEOPLE.filter(p=>p.id!==t.approver).map(p=>opt(p.id,p.name+' · '+p.role,t.owner)).join('')+'</select></label>':'';
+  const long=parse(t.due).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'long'});
+  d.innerHTML='<span class="pill '+esc(t.status)+'">'+esc(LABEL[t.status])+'</span><h2>'+esc(t.title)+'</h2>'+
+    '<dl class="dl"><dt>Episode</dt><dd>'+esc(t.ep)+'</dd><dt>Department</dt><dd>'+esc(t.dept)+'</dd><dt>Owner</dt><dd>'+esc(person(t.owner).name)+'</dd><dt>Approver</dt><dd>'+esc(person(t.approver).name)+'</dd><dt>Due</dt><dd>'+esc(long)+'</dd>'+(t.notes?'<dt>Notes</dt><dd>'+esc(t.notes)+'</dd>':'')+'</dl>'+
+    block+re+'<h3>Activity</h3><ul class="log">'+t.log.slice().reverse().map(l=>'<li><time>'+esc(clock(l.t))+'</time>'+esc(person(l.who).name)+': '+esc(l.what)+'</li>').join('')+'</ul>';
+}
+function act(a){
+  const t=cur();if(!t||t.base)return;
+  const box=$('anote'),note=box?box.value.trim():'';
+  const add=w=>t.log.push({t:Date.now(),who:S.who,what:w});
+  if(a==='start'){t.status='progress';add('Started'+(note?': '+note:''));toast('Started. It now shows under In progress.')}
+  else if(a==='submit'){t.status='review';add('Submitted for review'+(note?': '+note:''));toast('Submitted. '+person(t.approver).name+' now sees it under Waiting on me.')}
+  else if(a==='approve'){t.status='done';add('Approved'+(note?': '+note:''));toast('Approved and marked done.')}
+  else if(a==='changes'){
+    if(!note){toast('Add a note so '+person(t.owner).name+' knows what to change.');if(box)box.focus();return}
+    t.status='changes';add('Requested changes: '+note);toast('Sent back to '+person(t.owner).name+'.');
+  }
+  save();draw();
+}
+
+/* ---------- Set times (07.07) ---------- */
+function answer(ev,q){
+  const l=q.toLowerCase(),s=S.sets.filter(x=>x.ev===ev).find(x=>l.includes(x.artist.toLowerCase())||l.includes(x.artist.split(' ')[0].toLowerCase()));
+  if(!s)return{a:'I can answer set time questions for '+ev+'. Try an artist name from the timetable.',src:'',staff:''};
+  return{time:s.pub,a:s.artist+' plays the '+s.stage+' at '+s.pub+'.',src:ev+' timetable, release '+S.rel[ev],staff:s.draft?'Staff only: a move to '+s.draft+' is not released yet. Ask '+person('tom').name+', who releases public facts.':''};
+}
+function moveSet(id,time){
+  const s=setOf(id);
+  if(S.who!=='rui')return deny('Rui Matos, head of operations,');
+  if(!s||!/^\d\d:\d\d$/.test(time||'')||time===s.pub){toast('Pick a time that differs from the public one.');return}
+  s.draft=time;ui.edit='';
+  gen('rel:'+id,'tom','Release revised set time: '+s.artist+' '+time,'Digital',s.stage+'. The public page shows '+s.pub+' until this is released.',s.ev,'set-times');
+  if(id==='a1'){
+    S.held=true;S.camp.state='flagged';S.crew.state='conflict';
+    gen('camp:a1','ana','Review campaign: Friday lineup email quotes '+S.camp.quotes,'Creative','Nia Sol moves to '+time+'. Correct the email before it sends.',A,'set-times');
+    gen('crew:a1','ines','Crew call conflict: Nia Sol moves to '+time,'People','The stage crew call is fixed at '+S.crew.time+'. Keep it or revise it.',A,'set-times');
+  }
+  toast(s.artist+' moves to '+time+'. Not public yet. Tomás, Ana and Inês have work waiting.');
+}
+function deliver(){let fail=0;S.note.rec.forEach(r=>{if(r.got){r.dup++;return}r.tries++;if(S.note.adapter)r.got=1;else fail++});return fail}
+function release(id){
+  const s=setOf(id);if(!s||!s.draft)return;
+  if(S.who!=='tom')return deny('Tomás Silva, the website editor,');
+  s.pub=s.draft;s.draft='';S.rel[s.ev]++;
+  fin('rel:'+id,'Released to the public site as release '+S.rel[s.ev]);
+  if(id==='a1'){S.note.sent=true;S.note.rec.forEach(r=>{r.got=0;r.tries=0;r.dup=0});const f=deliver();toast('Release '+S.rel[A]+' is public. '+(f?f+' notifications failed because the adapter is off. They are queued.':'Three notifications delivered.'))}
+  else toast('Release '+S.rel[s.ev]+' is public.');
+}
+function drawSets(){
+  const a1=setOf('a1'),b1=setOf('b1'),N=S.note;
+  const cell=s=>{
+    if(ui.edit===s.id)return'<span class="inl"><input type="time" id="mv-time" class="field" value="'+hhmm(mins(s.draft||s.pub)+60)+'" aria-label="New time for '+esc(s.artist)+'">'+B2('mvSave','Save',s.id)+B2('mvCancel','Cancel','','btn sm ghost')+'</span>';
+    if(s.draft)return'<span class="pend">Moves to '+s.draft+', not released</span> '+(S.who==='tom'?B2('rel','Release',s.id):B2('as','Release as Tomás','tom','link'));
+    return S.who==='rui'?B2('mvOpen','Move',s.id,'btn sm ghost'):B2('as','Move as Rui','rui','link');
+  };
+  $('st-table').innerHTML='<h2>'+A+' · Friday <small>staff view</small></h2><div class="scroll"><table><thead><tr><th>Artist</th><th>Stage</th><th class="r">Public</th><th>Change</th></tr></thead><tbody>'+S.sets.filter(s=>s.ev===A).map(s=>'<tr><td><b>'+esc(s.artist)+'</b></td><td>'+esc(s.stage)+'</td><td class="r">'+s.pub+'</td><td>'+cell(s)+'</td></tr>').join('')+'</tbody></table></div>';
+  const target=a1.draft||a1.pub,rev=hhmm(mins(S.crew.time)+mins(target)-mins(S.crew.ref));
+  const camp=S.camp.state==='flagged'?'<span class="pend">Flagged for review, still quotes '+S.camp.quotes+'</span><div class="acts">'+(S.who==='ana'?B2('camp','Correct to '+target):B2('as','Correct as Ana','ana','link'))+'</div>':S.camp.state==='corrected'?'Corrected, quotes '+S.camp.quotes+(a1.draft?', held until release':''):'Scheduled, quotes '+S.camp.quotes;
+  const crew=S.crew.state==='conflict'?'<span class="pend">Conflict: fixed at '+S.crew.time+' by contract</span><div class="acts">'+(S.who==='ines'?B2('crewKeep','Keep '+S.crew.time)+B2('crewMove','Revise to '+rev,'','btn sm ghost'):B2('as','Decide as Inês','ines','link'))+'</div>':S.crew.state==='kept'?'Kept at '+S.crew.time+' by Inês Duarte':S.crew.state==='revised'?'Revised to '+S.crew.time+' by Inês Duarte':'Stage crew call '+S.crew.time+', fixed by contract';
+  $('st-impact').innerHTML='<h2>Records linked to Nia Sol’s slot</h2><ul class="rows">'+
+    '<li><b>Public timetable</b><span>Shows '+a1.pub+', release '+S.rel[A]+(a1.draft?' <span class="tag">held until release</span>':'')+'</span></li>'+
+    '<li><b>Visitor chat</b><span>Answers '+a1.pub+' from release '+S.rel[A]+'</span></li>'+
+    '<li><b>Friday lineup email</b><span>'+camp+'</span></li>'+
+    '<li><b>Crew call</b><span>'+crew+'</span></li>'+
+    '<li><b>Agent advance</b><span>Agent sees '+target+(a1.draft?', marked not yet public':'')+'</span></li>'+
+    '<li><b>'+B+'</b><span>Untouched: Nia Sol '+b1.pub+', release '+S.rel[B]+'</span></li></ul>';
+  $('st-notify').innerHTML='<h2>Release notification</h2>'+(N.sent?'<div class="scroll"><table><thead><tr><th>Recipient</th><th class="r">Updates</th><th class="r">Attempts</th><th class="r">Duplicates ignored</th></tr></thead><tbody>'+N.rec.map(r=>'<tr><td>'+esc(r.who)+(r.got?'':' <span class="pend">queued</span>')+'</td><td class="r">'+r.got+'</td><td class="r">'+r.tries+'</td><td class="r">'+r.dup+'</td></tr>').join('')+'</tbody></table></div>':'<p class="sub">Sent to three people when Nia Sol’s new time is released.</p>')+
+    '<div class="acts">'+(N.sent?B2('redeliver','Deliver the same notification again'):'')+B2('adapter','Turn messaging adapter '+(N.adapter?'off':'on'),'','btn sm ghost')+'<span class="tag">Adapter '+(N.adapter?'on':'off')+'</span></div>';
+  const ev=ui.pub;
+  $('st-public').innerHTML='<h2>Public page <small>what a visitor sees</small></h2><div class="seg" role="group" aria-label="Event">'+EPS.map(e=>'<button type="button" data-a="pubEv" data-id="'+e+'" aria-pressed="'+(e===ev)+'">'+e+'</button>').join('')+'</div>'+
+    '<ul class="pub">'+S.sets.filter(s=>s.ev===ev).sort((x,y)=>mins(x.pub)-mins(y.pub)).map(s=>'<li><time>'+s.pub+'</time><span>'+esc(s.artist)+'<small>'+esc(s.stage)+'</small></span></li>').join('')+'</ul>'+
+    '<h3>Visitor chat <span class="tag">release '+S.rel[ev]+'</span></h3><div class="chat">'+ui.chat.map(c=>'<p class="q">'+esc(c.q)+'</p><p class="a">'+esc(c.a)+(c.src?'<small>Source: '+esc(c.src)+'</small>':'')+(c.staff?'<small class="st">'+esc(c.staff)+'</small>':'')+'</p>').join('')+'</div>'+
+    '<div class="acts" style="margin:0 0 8px">'+S.sets.filter(s=>s.ev===ev).slice(0,2).map(s=>'<button type="button" class="btn sm ghost" data-a="ask" data-id="When does '+esc(s.artist)+' play?">When does '+esc(s.artist)+' play?</button>').join('')+'</div>'+
+    '<form class="chatf" id="chatf"><input id="chatq" class="field" placeholder="Ask about a set time" aria-label="Ask the visitor chat" autocomplete="off"><button class="btn sm" type="submit">Ask</button></form>';
+  const moved=!a1.draft&&a1.pub!=='19:00',ans=answer(A,'nia sol');
+  $('st-checks').innerHTML='<h2>Pass checks <small>from guide 07.07</small></h2><ul class="chk">'+
+    chk(S.held?1:0,'Public page keeps the old time until release')+
+    chk(moved?(ans.time===a1.pub?1:-1):0,'Timetable and visitor answer read the new time from the same release')+
+    chk(moved&&S.camp.state==='corrected'&&S.camp.quotes===a1.pub?1:0,'Campaign quotes the corrected time before sending')+
+    chk(N.sent&&N.rec.every(r=>r.got===1)&&N.rec.some(r=>r.dup>0)?1:0,'Each person has one update after a duplicate delivery')+
+    chk(S.crew.state==='kept'||S.crew.state==='revised'?1:0,'Fixed crew call is decided by its owner, never overwritten')+
+    chk(moved?(b1.pub==='23:30'&&S.rel[B]===2?1:-1):0,B+' schedule and answers are untouched')+'</ul>';
+}
+
+/* ---------- Tickets (05.05, 07.06) ---------- */
+const SRC={meta:'Meta ad · Lineup reveal',partner:'Partner link · Lisboa Live',none:'Unattributed'};
+const MODELS={first:'First touch',last:'Last touch',multi:'Multi-touch'};
+const cents=o=>Math.round((o.amt-o.ref)*100);
+function credit(o,m){
+  const c=cents(o),r={};
+  if(!o.touch.length){r.none=c;return r}
+  if(m==='first')r[o.touch[0]]=c;else if(m==='last')r[o.touch[o.touch.length-1]]=c;
+  else{const n=o.touch.length,each=Math.floor(c/n);o.touch.forEach((s,i)=>{r[s]=(r[s]||0)+each+(i===0?c-each*n:0)})}
+  return r;
+}
+function report(m){const R={meta:{c:0,n:0},partner:{c:0,n:0},none:{c:0,n:0}};S.tix.orders.forEach(o=>{const cr=credit(o,m),t=cents(o);Object.keys(cr).forEach(k=>{R[k].c+=cr[k];R[k].n+=t?cr[k]/t:0})});return R}
+const sumR=R=>R.meta.c+R.partner.c+R.none.c;
+const credTxt=(o,m)=>{const cr=credit(o,m);return Object.keys(cr).map(k=>SRC[k].split(' · ')[0]+' '+eur(cr[k])).join(' + ')};
+function drawTix(){
+  const T=S.tix,m=T.model,R=report(m),led=T.orders.reduce((a,o)=>a+cents(o),0),tot=sumR(R),dups=T.orders.reduce((a,o)=>a+o.dup,0);
+  const n1=n=>String(Math.round(n*10)/10);
+  $('tx-report').innerHTML='<h2>Revenue by source</h2><div class="seg" role="group" aria-label="Attribution model">'+Object.keys(MODELS).map(k=>'<button type="button" data-a="model" data-id="'+k+'" aria-pressed="'+(k===m)+'">'+MODELS[k]+'</button>').join('')+'</div>'+
+    '<div class="scroll"><table><thead><tr><th>Source</th><th class="r">Orders</th><th class="r">Revenue</th></tr></thead><tbody>'+['meta','partner','none'].map(k=>'<tr><td>'+SRC[k]+'</td><td class="r">'+n1(R[k].n)+'</td><td class="r">'+eur(R[k].c)+'</td></tr>').join('')+'<tr class="tot"><td>Total</td><td class="r">'+T.orders.length+'</td><td class="r">'+eur(tot)+'</td></tr></tbody></table></div>'+
+    '<p class="sub">'+(tot===led?'Matches':'Does not match')+' the order ledger of '+eur(led)+'. Payment notifications received: '+(T.orders.length+dups)+'. Orders counted: '+T.orders.length+'. Duplicates ignored: '+dups+'.</p>';
+  $('tx-ledger').innerHTML='<h2>Order ledger <small>select an order to open its record</small></h2><div class="scroll"><table><thead><tr><th>Order</th><th class="r">Net</th><th>Credited under '+MODELS[m].toLowerCase()+'</th></tr></thead><tbody>'+T.orders.map(o=>'<tr><td>'+B2('ord',o.id,o.id,'link')+'</td><td class="r">'+eur(cents(o))+'</td><td>'+esc(credTxt(o,m))+'</td></tr>').join('')+'</tbody></table></div><div class="acts">'+B2('sale','Simulate a €45 sale from the Meta ad','','btn sm ghost')+'</div>';
+  const o=T.orders.find(x=>x.id===T.sel)||T.orders[0];
+  $('tx-detail').innerHTML='<h2>'+esc(o.id)+' <small>source record</small></h2><ul class="rows">'+
+    (o.touch.length?o.touch.map((s,i)=>'<li><b>Click '+(i+1)+'</b><span>'+SRC[s]+(o.touch.length>1?(i===0?', first touch':', later touch'):'')+'</span></li>').join(''):'<li><b>Clicks</b><span>None matched. Stays visible as unattributed.</span></li>')+
+    '<li><b>Checkout</b><span>Paid '+eur(o.amt*100)+' at the external ticket checkout</span></li>'+
+    '<li><b>Notifications</b><span>Received '+(1+o.dup)+(o.dup?' times, counted once':' time')+'</span></li>'+
+    '<li><b>Refund</b><span>'+(o.ref?eur(o.ref*100)+' recorded once'+(o.refDup?', replayed '+o.refDup+(o.refDup===1?' time':' times')+' and ignored':''):'None')+'</span></li>'+
+    '<li><b>Credit</b><span>First: '+esc(credTxt(o,'first'))+'<br>Last: '+esc(credTxt(o,'last'))+'<br>Multi: '+esc(credTxt(o,'multi'))+'</span></li></ul>'+
+    '<div class="acts">'+B2('dupPay','Send the payment notification again',o.id)+(o.amt>=40?B2('refund',o.ref?'Replay the same €20 refund':'Record a €20 refund',o.id,'btn sm ghost'):'')+'</div>';
+  const o1=T.orders.find(x=>x.id==='FON-1001'),c=cents(o1),all=['first','last','multi'].every(k=>sumR(report(k))===led),mu=credit(o1,'multi');
+  $('tx-checks').innerHTML='<h2>Pass checks <small>from guides 05.05 and 07.06</small></h2><ul class="chk">'+
+    chk(credit(o1,'first').meta===c?1:-1,'FON-1001, paid click then partner click: first touch gives '+eur(c)+' to the paid ad')+
+    chk(credit(o1,'last').partner===c?1:-1,'Last touch gives '+eur(c)+' to the partner')+
+    chk((mu.meta||0)+(mu.partner||0)===c?1:-1,'Multi-touch splits it and still totals '+eur(c))+
+    chk(dups?(new Set(T.orders.map(x=>x.id)).size===T.orders.length?1:-1):0,'A duplicate payment notification is counted once')+
+    chk(T.orders.some(x=>x.ref&&x.refDup)?(all?1:-1):0,'A replayed refund is applied once and every model reconciles')+
+    chk(report(m).none.c>0?1:-1,'The unmatched order stays visible')+'</ul>';
+}
+
+/* ---------- Hiring (04.03) ---------- */
+const canHire=()=>S.who==='ines'||!!me().admin;
+const hlog=w=>S.hire.log.push({t:Date.now(),w});
+function checkPhoto(name){
+  const H=S.hire,ext=(name.split('.').pop()||'').toLowerCase();
+  if(['jpg','jpeg','png'].includes(ext)){H.photo=name;H.photoErr='';hlog('Badge photo received: '+name)}
+  else{H.photoErr='"'+name+'" is a '+ext.toUpperCase()+' file. The badge photo must be a JPG or PNG image. Nothing was saved.';H.wrong=true;hlog('Wrong file refused for badge photo: '+name)}
+}
+function drawHire(){
+  const H=S.hire,last=H.inv[H.inv.length-1],ok=canHire();
+  const inv=H.account?'Active':!last?'No invite yet':last.st==='active'?'Invite '+last.n+' sent':'Invite '+last.n+' expired';
+  const chips='<ul class="chips"><li><b>Contract</b>'+(H.rev?(H.signed===H.rev?'Signed, revision '+H.rev:'Revision '+H.rev+' awaiting signature'):'Not sent')+'</li><li><b>Badge photo</b>'+(H.photo?'Received':'Missing')+'</li><li><b>Account</b>'+inv+'</li><li><b>First shift</b>'+(H.shift?'Fri 16:00, Gate B':'Not assigned')+'</li></ul>';
+  let body='';
+  if(H.side==='org'){
+    let a='';
+    if(!H.rev)a+=B2('hSend','Send contract');
+    else if(H.signed<H.rev)a+='<span class="sub" style="margin:0">Waiting for Leonor to sign.</span>'+B2('hFix','Correct the contract','','btn sm ghost');
+    else{
+      if(!H.account){
+        if(!last||last.st!=='active')a+=B2('hInv',last?'Resend invite':'Send activation invite');
+        else a+=B2('hWait','Simulate 48 hours with no reply','','btn sm ghost');
+      }else{
+        if(!H.shift)a+=B2('hShift','Assign first shift');
+        if(H.acc[B]==='none')a+=B2('hAddB','Add Leonor to '+B,'','btn sm ghost');
+        if(H.acc[A]==='active'&&H.acc[B]==='active')a+=B2('hEndA','Close her '+A+' engagement','','btn sm ghost');
+      }
+      a+=B2('hCb','Replay the signing callback','','btn sm ghost');
+    }
+    body=chips+(ok?'<div class="acts">'+a+'</div>':'<p class="perm">Only Inês Duarte or Rui Matos can move a candidate. '+B2('as','View as Inês','ines','link')+'</p>');
+  }else{
+    const con=!H.rev?'<p>No contract yet.</p>':Array.from({length:H.rev},(_,i)=>i+1).map(n=>'<p>Contract revision '+n+': '+(n<H.rev?'replaced, cannot be signed':H.signed===n?'signed by you':'ready to sign')+'</p>').join('')+(H.signed<H.rev?'<div class="acts">'+B2('hSign','Sign revision '+H.rev)+'</div>':'');
+    const ph=H.signed&&H.signed===H.rev?'<div class="blk"><p>Badge photo: '+(H.photo?esc(H.photo)+' received':'not uploaded')+'</p><input type="file" id="photo-file" class="field" aria-label="Upload badge photo"><div class="acts">'+B2('photo','Try leonor-badge.jpg','leonor-badge.jpg','btn sm ghost')+B2('photo','Try holiday-notes.pdf','holiday-notes.pdf','btn sm ghost')+'</div>'+(H.photoErr?'<p class="msg err">'+esc(H.photoErr)+'</p>':'')+'</div>':'';
+    const iv=H.inv.length?'<div class="blk"><p>Invite emails in her inbox</p><div class="acts">'+H.inv.map(i=>B2('hOpen','Open invite '+i.n,i.n,'btn sm ghost')).join('')+'</div>'+(H.msg?'<p class="msg">'+esc(H.msg)+'</p>':'')+'</div>':'';
+    const ac=H.account?'<div class="blk"><p>Signed in as Leonor. One login.</p>'+EPS.filter(e=>H.acc[e]!=='none').map(e=>'<p>'+e+': access '+H.acc[e]+'</p>').join('')+(H.shift&&H.acc[A]==='active'?'<p class="msg">First shift: Friday 16:00, crew entrance Gate B. Briefing 15:30. Contact Inês Duarte.</p>':'')+'</div>':'';
+    body='<div class="blk">'+con+'</div>'+ph+iv+ac;
+  }
+  $('hr-main').innerHTML='<h2>Leonor Pires <small>Stage hand · '+A+'</small></h2><div class="seg" role="group" aria-label="Side">'+B2('side','Organizer side','org','" aria-pressed="'+(H.side==='org'))+B2('side','Leonor’s side','cand','" aria-pressed="'+(H.side==='cand'))+'</div>'+body;
+  const used=H.inv.find(i=>i.st==='used');
+  $('hr-checks').innerHTML='<h2>Pass checks <small>from guide 04.03</small></h2><ul class="chk">'+
+    chk(H.rev>=2&&H.signed===H.rev?1:0,'A corrected contract is a new revision and only the latest can be signed')+
+    chk(H.cbDup?(H.files===1?1:-1):0,'A repeated signing callback leaves one signed file')+
+    chk(H.expTried&&used?(used.n===H.inv.length?1:-1):0,'An expired invite is refused and the latest invite works')+
+    chk(H.wrong?1:0,'A wrong file is refused with a clear reason')+
+    chk(H.acc[A]==='ended'&&H.acc[B]==='active'?1:0,'Two events on one login, and access ends per event')+'</ul>';
+  $('hr-log').innerHTML='<h2>Activity</h2>'+(H.log.length?'<ul class="log">'+H.log.slice(-9).reverse().map(l=>'<li><time>'+esc(clock(l.t))+'</time>'+esc(l.w)+'</li>').join('')+'</ul>':'<p class="sub">Nothing yet. Send the contract to begin.</p>');
+}
+
+/* ---------- actions ---------- */
+const ACT={
+  as:id=>{S.who=id;$('who').value=id;toast('Now viewing as '+me().name+', '+me().role+'.')},
+  mvOpen:id=>{ui.edit=id},mvCancel:()=>{ui.edit=''},mvSave:id=>moveSet(id,$('mv-time')?$('mv-time').value:''),
+  rel:id=>release(id),
+  camp:()=>{if(S.who!=='ana')return deny('Ana Ribeiro');const a=setOf('a1');S.camp.quotes=a.draft||a.pub;S.camp.state='corrected';fin('camp:a1','Corrected the email to '+S.camp.quotes);toast('Email now quotes '+S.camp.quotes+'.')},
+  crewKeep:()=>{if(S.who!=='ines')return deny('Inês Duarte');const a=setOf('a1');S.crew.state='kept';S.crew.ref=a.draft||a.pub;fin('crew:a1','Kept the crew call at '+S.crew.time);toast('Crew call stays at '+S.crew.time+'.')},
+  crewMove:()=>{if(S.who!=='ines')return deny('Inês Duarte');const a=setOf('a1'),t=a.draft||a.pub;S.crew.time=hhmm(mins(S.crew.time)+mins(t)-mins(S.crew.ref));S.crew.ref=t;S.crew.state='revised';fin('crew:a1','Revised the crew call to '+S.crew.time);toast('Crew call revised to '+S.crew.time+'.')},
+  adapter:()=>{S.note.adapter=!S.note.adapter;toast('Messaging adapter is '+(S.note.adapter?'on':'off')+'.')},
+  redeliver:()=>{const before=S.note.rec.filter(r=>r.got).length,f=deliver();toast(f?'Adapter is off. '+f+' deliveries failed again and stay queued.':before===S.note.rec.length?'Already delivered. The duplicate was ignored for all three.':'Queued deliveries sent. Nobody received it twice.')},
+  pubEv:id=>{ui.pub=id;ui.chat=[]},
+  ask:id=>{const q=(id||'').trim();if(!q)return;const r=answer(ui.pub,q);ui.chat.push({q,a:r.a,src:r.src,staff:r.staff});ui.chat=ui.chat.slice(-3)},
+  model:id=>{S.tix.model=id},ord:id=>{S.tix.sel=id},
+  dupPay:id=>{const o=S.tix.orders.find(x=>x.id===id);if(o){o.dup++;toast('Second notification for '+id+' received and ignored. Totals did not change.')}},
+  refund:id=>{const o=S.tix.orders.find(x=>x.id===id);if(!o)return;if(o.ref){o.refDup++;toast('That refund is already recorded. The replay was ignored.')}else{o.ref=20;toast('€20 refund recorded. Every model now totals €20 less.')}},
+  sale:()=>{const id='FON-'+(S.tix.seq++);S.tix.orders.push({id,amt:45,ref:0,dup:0,refDup:0,touch:['meta']});S.tix.sel=id;toast(id+' counted once against the Meta ad.')},
+  side:id=>{S.hire.side=id},
+  hSend:()=>{if(!canHire())return deny('Inês Duarte or Rui Matos');S.hire.rev=1;hlog('Contract revision 1 sent to Leonor for signature');toast('Contract sent. Switch to Leonor’s side to sign it.')},
+  hFix:()=>{if(!canHire())return deny('Inês Duarte or Rui Matos');const H=S.hire;H.rev++;hlog('Contract corrected. Revision '+H.rev+' sent, revision '+(H.rev-1)+' replaced');toast('Revision '+H.rev+' sent. Revision '+(H.rev-1)+' can no longer be signed.')},
+  hSign:()=>{const H=S.hire;if(H.rev&&H.signed<H.rev){H.signed=H.rev;H.files=1;hlog('Leonor signed revision '+H.rev+'. One signed file stored');toast('Signed. The organizer can now send the invite.')}},
+  hCb:()=>{if(!canHire())return deny('Inês Duarte or Rui Matos');S.hire.cbDup++;hlog('Signing callback received again and ignored. Signed files stored: '+S.hire.files);toast('Repeated callback ignored. Still one signed file.')},
+  hInv:()=>{if(!canHire())return deny('Inês Duarte or Rui Matos');const H=S.hire;H.inv.forEach(i=>{if(i.st==='active')i.st='replaced'});const n=H.inv.length+1;H.inv.push({n,st:'active'});H.msg='';fin('inv:leonor','Sent invite '+n);hlog('Email sent: activation invite '+n+', single use, expires in 48 hours');toast('Invite '+n+' sent.')},
+  hWait:()=>{const H=S.hire,i=H.inv[H.inv.length-1];if(i&&i.st==='active'){i.st='expired';hlog('48 hours passed with no reply. Invite '+i.n+' expired');gen('inv:leonor','ines','Resend invite: Leonor Pires has not activated','People','Invite '+i.n+' expired after 48 hours with no reply.',A,'hiring');toast('Invite '+i.n+' expired. Inês has a follow-up in My Work.')}},
+  hOpen:n=>{const H=S.hire,i=H.inv.find(x=>String(x.n)===String(n));if(!i)return;
+    if(i.st==='active'){i.st='used';H.account=true;H.acc[A]='active';H.msg='Invite '+i.n+' accepted. Your account is active.';hlog('Leonor claimed her account with invite '+i.n)}
+    else if(i.st==='expired'){H.expTried=true;H.msg='Invite '+i.n+' has expired. Ask the crew manager for a new one.';hlog('Leonor opened expired invite '+i.n+'. Access refused')}
+    else if(i.st==='replaced')H.msg='Invite '+i.n+' was replaced by a newer invite.';
+    else H.msg='Invite '+i.n+' has already been used.'},
+  hShift:()=>{if(!canHire())return deny('Inês Duarte or Rui Matos');S.hire.shift=true;hlog('First shift assigned: Friday 16:00, crew entrance Gate B');toast('First shift assigned. Leonor sees it on her side.')},
+  hAddB:()=>{if(!canHire())return deny('Inês Duarte or Rui Matos');S.hire.acc[B]='active';hlog(B+' engagement attached to the existing account. No second login created');toast('Added to '+B+' on the same login.')},
+  hEndA:()=>{if(!canHire())return deny('Inês Duarte or Rui Matos');S.hire.acc[A]='ended';hlog(A+' engagement closed. Access to that event ended, '+B+' unchanged');toast(A+' access ended. '+B+' access is unchanged.')},
+  photo:id=>checkPhoto(id),
+  reset:()=>{S=fresh(S.who);ui.edit='';ui.chat=[];ui.pub=A;toast('Preview reset.')}
+};
+function draw(){render();drawSets();drawTix();drawHire()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=ACT[b.dataset.a];if(!f)return;f(b.dataset.id);save();draw()});
+document.addEventListener('submit',e=>{if(e.target.id!=='chatf')return;e.preventDefault();ACT.ask($('chatq').value);draw();const q=$('chatq');if(q)q.focus()});
+document.addEventListener('change',e=>{if(e.target.id!=='photo-file'||!e.target.files||!e.target.files[0])return;checkPhoto(e.target.files[0].name);save();draw()});
+
+$('who').innerHTML=PEOPLE.map(p=>opt(p.id,p.name+' · '+p.role,S.who)).join('');
+$('owner').innerHTML=opt('all','All owners','all')+PEOPLE.map(p=>opt(p.id,p.name,'')).join('');
+$('list').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;S.sel=b.dataset.id;save();render();if(window.matchMedia('(max-width:860px)').matches)$('detail').scrollIntoView({behavior:'smooth',block:'start'})});
+$('detail').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)act(b.dataset.act)});
+$('detail').addEventListener('change',e=>{
+  if(e.target.id!=='reown')return;
+  const t=cur(),p=e.target.value;if(!t||p===t.owner)return;
+  t.log.push({t:Date.now(),who:S.who,what:'Reassigned from '+person(t.owner).name+' to '+person(p).name});
+  t.owner=p;save();render();toast('Reassigned to '+person(p).name+'.');
+});
+$('who').addEventListener('change',e=>{S.who=e.target.value;save();draw();toast('Now viewing as '+me().name+', '+me().role+'.')});
+$('sort').addEventListener('change',e=>{F.sort=e.target.value;render()});
+$('owner').addEventListener('change',e=>{F.owner=e.target.value;render()});
+$('q').addEventListener('input',e=>{F.q=e.target.value;render()});
+$('done').addEventListener('change',e=>{F.done=e.target.checked;render()});
+
+const dlg=$('dlg');
+$('new').addEventListener('click',()=>{
+  $('f-ep').innerHTML=EPS.map(x=>opt(x,x,EPS[0])).join('');
+  $('f-dept').innerHTML=DEPTS.map(x=>opt(x,x,me().dept)).join('');
+  $('f-owner').innerHTML=PEOPLE.map(p=>opt(p.id,p.name+' · '+p.role,S.who)).join('');
+  $('f-appr').innerHTML=PEOPLE.map(p=>opt(p.id,p.name+' · '+p.role,S.who==='rui'?'mia':'rui')).join('');
+  $('f-title').value='';$('f-notes').value='';$('f-due').value=day(7);$('f-err').textContent='';
+  try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}
+  $('f-title').focus();
+});
+$('f-cancel').addEventListener('click',()=>dlg.close());
+$('newf').addEventListener('submit',e=>{
+  e.preventDefault();
+  const title=$('f-title').value.trim(),due=$('f-due').value,owner=$('f-owner').value,appr=$('f-appr').value;
+  const err=m=>{$('f-err').textContent=m};
+  if(!title){err('Give the request a title.');$('f-title').focus();return}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(due)){err('Pick a due date.');$('f-due').focus();return}
+  if(owner===appr){err('Owner and approver must be different people.');return}
+  const t={id:'t'+(S.seq++),title,ep:$('f-ep').value,dept:$('f-dept').value,owner,approver:appr,by:S.who,due,status:'todo',notes:$('f-notes').value.trim(),log:[{t:Date.now(),who:S.who,what:'Created request'}]};
+  S.tasks.push(t);S.sel=t.id;save();dlg.close();render();
+  toast('Created. '+person(owner).name+' sees it under Ready to start.');
+});
+
+const VIEWS=['work','set-times','tickets','hiring'];
+function route(){
+  const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'work';
+  VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v});
+  document.querySelectorAll('.nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+draw();route();
+}
+</script>
+</body>
+</html>
