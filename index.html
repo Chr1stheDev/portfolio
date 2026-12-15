@@ -248,7 +248,7 @@ footer { padding: 50px 0; text-align: center; border-top: 1px solid rgba(255, 25
   <div class="container">
     <p class="eyebrow">Kristi Çoma · Python automation engineer · Tirana</p>
     <h1>Scrapers, data pipelines and automations that keep running.</h1>
-    <p class="lead">I build data extraction behind bot protection, syncs between shops and spreadsheets, and unattended systems on real APIs. Every project ends with tests, a README your team can run, and numbers that prove it works.</p>
+    <p class="lead">I build data extraction behind bot protection, syncs between shops and spreadsheets, unattended systems on real APIs, and AI agent apps in TypeScript and Next.js. Every project ends with tests, a README your team can run, and numbers that prove it works.</p>
     <div class="stats">
       <div class="stat"><div class="stat-value">113,174</div><div class="stat-label">products extracted from a grocery site behind Imperva bot protection</div></div>
       <div class="stat"><div class="stat-value">11,600+</div><div class="stat-label">product links synced in one run, none unreachable</div></div>
@@ -260,10 +260,30 @@ footer { padding: 50px 0; text-align: center; border-top: 1px solid rgba(255, 25
 
 <section id="work" class="block">
   <div class="container">
-    <div class="section-label">Client work</div>
+    <div class="section-label">Work</div>
     <h2 class="section-title">Selected projects</h2>
-    <p class="section-intro">Four of these repositories mirror real client projects, with client names, credentials and data removed. Each one runs offline with a demo and its own tests.</p>
+    <p class="section-intro">Four of these repositories mirror real client projects, with client names, credentials and data removed. The AI agents SaaS is my own full build in TypeScript. Each one runs offline with a demo and its own tests.</p>
     <div class="projects-showcase">
+
+      <div class="project-item">
+        <div>
+          <div class="project-visual"><img src="https://raw.githubusercontent.com/Chr1stheDev/ai-web-agents-saas/main/docs/dashboard-card.png" alt="AI Web Agents dashboard: agents, results ranked hottest first with page screenshots, and the cost of every run" loading="lazy" style="object-fit: cover; object-position: top;"></div>
+          <p class="visual-caption">The real app after three runs of the offline demo.</p>
+        </div>
+        <div class="project-info">
+          <span class="project-category">Full-stack SaaS · AI agents</span>
+          <h3 class="project-title">Multi-tenant AI web agents SaaS</h3>
+          <p class="project-description">A SaaS where each customer's AI agents read the web for leads and deliver them ranked hottest first, every one with a screenshot of its source. Pages that cannot be read are reported with the reason, never guessed.</p>
+          <ul class="project-points">
+            <li>Customer data isolated by PostgreSQL row level security, <strong>0 rows</strong> leaked in the isolation tests</li>
+            <li>Agents remember what failed on each site: run 3 costs <strong>64% less</strong> than run 1</li>
+            <li>Stripe subscriptions with signed webhooks, a Postgres job queue, model fallback and a budget per run</li>
+            <li><strong>58 tests</strong> against real Postgres and Chromium, run by CI on every push</li>
+          </ul>
+          <div class="project-tech"><span class="tech-tag">TypeScript</span><span class="tech-tag">Next.js 15</span><span class="tech-tag">React 19</span><span class="tech-tag">PostgreSQL</span><span class="tech-tag">Stripe</span><span class="tech-tag">Playwright</span><span class="tech-tag">Vitest</span></div>
+          <a href="https://github.com/Chr1stheDev/ai-web-agents-saas" class="project-link" target="_blank" rel="noopener">View the code</a>
+        </div>
+      </div>
 
       <div class="project-item">
         <div>
@@ -440,10 +460,16 @@ footer { padding: 50px 0; text-align: center; border-top: 1px solid rgba(255, 25
       <div class="skill-card"><div class="skill-name">REST APIs and webhooks</div><div class="skill-level">Advanced</div></div>
       <div class="skill-card"><div class="skill-name">Pytest</div><div class="skill-level">Advanced</div></div>
       <div class="skill-card"><div class="skill-name">Linux and systemd</div><div class="skill-level">Advanced</div></div>
+      <div class="skill-card"><div class="skill-name">Google Sheets API</div><div class="skill-level">Advanced</div></div>
       <div class="skill-card"><div class="skill-name">n8n</div><div class="skill-level">Intermediate</div></div>
       <div class="skill-card"><div class="skill-name">TypeScript</div><div class="skill-level">Intermediate</div></div>
+      <div class="skill-card"><div class="skill-name">Next.js and React</div><div class="skill-level">Intermediate</div></div>
+      <div class="skill-card"><div class="skill-name">Stripe billing</div><div class="skill-level">Intermediate</div></div>
       <div class="skill-card"><div class="skill-name">LLM APIs and MCP</div><div class="skill-level">Intermediate</div></div>
       <div class="skill-card"><div class="skill-name">Docker</div><div class="skill-level">Intermediate</div></div>
+      <div class="skill-card"><div class="skill-name">Selenium</div><div class="skill-level">Intermediate</div></div>
+      <div class="skill-card"><div class="skill-name">GitHub Actions CI</div><div class="skill-level">Intermediate</div></div>
+      <div class="skill-card"><div class="skill-name">Cloudflare Workers</div><div class="skill-level">Intermediate</div></div>
     </div>
   </div>
 </section>
